@@ -6,6 +6,7 @@ use crate::parser::node::{Kind, Node};
 
 pub struct TreeBuilder {
     document_len: usize,
+    top_level: Vec<Node>,
     stack: Vec<IncompleteHeading>, // a stack of headings
     dump: Vec<Node>, // popped headings go here (they are complete and no more children will be pushed to it)
 }
@@ -14,6 +15,7 @@ impl TreeBuilder {
     pub fn new(document_len: usize) -> Self {
         Self {
             document_len,
+            top_level: vec![],
             stack: vec![],
             dump: vec![],
         }
@@ -73,6 +75,8 @@ impl TreeBuilder {
 
                 if let Some(heading) = self.stack.last_mut() {
                     heading.children.extend(node)
+                } else {
+                    self.top_level.extend(node);
                 }
             }
         }
@@ -81,10 +85,11 @@ impl TreeBuilder {
     /// consumes the TreeBuilder
     pub fn build(mut self) -> Node {
         self.dump(1);
+        self.top_level.append(&mut self.dump);
         Node {
             kind: Kind::Document,
             range: 0..self.document_len,
-            children: self.dump,
+            children: self.top_level,
         }
     }
 }
