@@ -1,6 +1,6 @@
 use std::io::Read;
 
-use morg::TreeBuilder;
+use morg::parser::TreeBuilder;
 
 fn main() {
     let mut text = String::new();
@@ -12,5 +12,5 @@ fn main() {
         tb.read(event, range);
     }
 
-    dbg!(tb.get_tree());
+    dbg!(tb.build());
 }
