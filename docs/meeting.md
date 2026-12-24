@@ -1,3 +1,5 @@
+NOTE: This document is old and many things have changed
+
 # things we need to decide in meeting / proposals
 ## repository split proposal (tesohh)
 - `morg-core`: the parser, library, cli, lsp (tesohh)

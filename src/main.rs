@@ -1,3 +1,16 @@
+use std::io::Read;
+
+use morg::TreeBuilder;
+
 fn main() {
-    println!("Hello, world!");
+    let mut text = String::new();
+    std::io::stdin().read_to_string(&mut text).unwrap();
+
+    let mut tb = TreeBuilder::new();
+
+    for (event, range) in pulldown_cmark::Parser::new(&text).into_offset_iter() {
+        tb.read(event, range);
+    }
+
+    dbg!(tb.get_tree());
 }
