@@ -23,6 +23,7 @@ impl Debug for Node {
 
 #[derive(Clone)]
 pub enum Kind {
+    Document,
     Heading { level: usize },
     // TEMP: ...
     Generic(String), // TEMP: turn into a reference
@@ -31,6 +32,7 @@ pub enum Kind {
 impl Debug for Kind {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::Document => write!(f, "Document"),
             Self::Heading { level } => write!(f, "H{level}"),
             Self::Generic(text) => write!(f, "\"{text}\""),
         }

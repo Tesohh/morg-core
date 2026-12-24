@@ -5,13 +5,15 @@ use pulldown_cmark::{Event, Tag};
 use crate::parser::node::{Kind, Node};
 
 pub struct TreeBuilder {
+    document_len: usize,
     stack: Vec<IncompleteHeading>, // a stack of headings
     dump: Vec<Node>, // popped headings go here (they are complete and no more children will be pushed to it)
 }
 
 impl TreeBuilder {
-    pub fn new() -> Self {
+    pub fn new(document_len: usize) -> Self {
         Self {
+            document_len,
             stack: vec![],
             dump: vec![],
         }
@@ -76,15 +78,14 @@ impl TreeBuilder {
         }
     }
 
-    pub fn build(&mut self) -> &Vec<Node> {
+    /// consumes the TreeBuilder
+    pub fn build(mut self) -> Node {
         self.dump(1);
-        &self.dump
-    }
-}
-
-impl Default for TreeBuilder {
-    fn default() -> Self {
-        Self::new()
+        Node {
+            kind: Kind::Document,
+            range: 0..self.document_len,
+            children: self.dump,
+        }
     }
 }
 
