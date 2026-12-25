@@ -1,3 +1,5 @@
 pub mod node;
-pub mod treebuilder;
-pub use treebuilder::TreeBuilder;
+pub mod read_event;
+pub mod tree;
+
+pub type NodeId = usize;
