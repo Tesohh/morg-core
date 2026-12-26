@@ -7,4 +7,5 @@ edition = "2024"
 name = "morg"
 
 [dependencies]
+itertools = "0.16.0"
 pulldown-cmark = { version = "0.13.6", default-features = false }

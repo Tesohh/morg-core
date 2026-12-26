@@ -1,6 +1,6 @@
-use std::{fmt::Debug, ops::Range};
+use std::{fmt::Debug, io::stdout, ops::Range};
 
-use crate::parser::NodeId;
+use crate::parser::{NodeId, tree::Arena};
 
 #[derive(Clone)]
 pub enum Kind<'a> {
@@ -36,5 +36,35 @@ impl<'doc> Node<'doc> {
             parent,
             children: vec![],
         }
+    }
+
+    pub fn pretty_print(&self, arena: &Arena) -> std::io::Result<()> {
+        self.pretty_print_to(&mut stdout(), arena, 0)
+    }
+
+    fn pretty_print_to(
+        &self,
+        f: &mut impl std::io::Write,
+        arena: &Arena,
+        level: usize,
+    ) -> std::io::Result<()> {
+        let indent = "   ".repeat(level);
+        write!(
+            f,
+            "{}{:?} @{}..{}",
+            indent, self.kind, self.range.start, self.range.end
+        )?;
+
+        if !self.children.is_empty() {
+            write!(f, " [")?;
+            writeln!(f)?;
+            for c in self.children.iter().filter_map(|id| arena.nodes.get(id)) {
+                c.pretty_print_to(f, arena, level + 1)?;
+            }
+            write!(f, "{}]", indent)?;
+        }
+
+        writeln!(f)?;
+        Ok(())
     }
 }
