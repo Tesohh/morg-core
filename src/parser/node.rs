@@ -6,7 +6,7 @@ use crate::parser::{NodeId, tree::Arena};
 pub enum Kind<'a> {
     Document,
     Heading { level: usize },
-    Generic(&'a str),
+    Generic(pulldown_cmark::CowStr<'a>),
 }
 
 impl Debug for Kind<'_> {
