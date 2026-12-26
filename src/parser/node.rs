@@ -1,4 +1,4 @@
-use std::{fmt::Debug, io::stdout, ops::Range};
+use std::{fmt::Debug, ops::Range};
 
 use crate::parser::{NodeId, tree::Arena};
 

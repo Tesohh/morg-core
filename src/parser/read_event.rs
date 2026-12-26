@@ -21,6 +21,7 @@ impl<'a> TreeBuilder<'a> {
             hstack: vec![],
         }
     }
+
     fn node_level(node: &Node) -> usize {
         match node.kind {
             Kind::Document => 0,
@@ -37,7 +38,17 @@ impl<'a> TreeBuilder<'a> {
         self.hstack.last().copied().unwrap_or(0)
     }
 
-    pub fn read_event(&mut self, event: pulldown_cmark::Event, range: Range<usize>) {
+    pub fn push_node_to_top(&mut self, kind: Kind<'a>, range: Range<usize>) -> NodeId {
+        let node = Node::new(kind, range, Some(self.top_id()));
+        let node_id = self.arena.add(node);
+        self.arena
+            .nodes
+            .entry(self.top_id())
+            .and_modify(|n| n.children.push(node_id));
+        node_id
+    }
+
+    pub fn read_event(&mut self, event: pulldown_cmark::Event<'a>, range: Range<usize>) {
         // headings:
         //   this.level > top.level: add this as child of top
         //   this.level = top.level: add as sibling (child of parent) of top
@@ -61,15 +72,12 @@ impl<'a> TreeBuilder<'a> {
                 // this.level = top.level --> pop 1
                 // this.level = top.level --> pop all headings with level >= this
 
-                let node = Node::new(Kind::Heading { level }, range, Some(self.top_id()));
-                let node_id = self.arena.add(node);
-                self.arena
-                    .nodes
-                    .entry(self.top_id())
-                    .and_modify(|n| n.children.push(node_id));
+                let node_id = self.push_node_to_top(Kind::Heading { level }, range);
                 self.hstack.push(node_id);
             }
-            pulldown_cmark::Event::Text(cow_str) => {}
+            pulldown_cmark::Event::Text(cow_str) => {
+                self.push_node_to_top(Kind::Generic(cow_str), range);
+            }
             _ => {}
         }
     }
