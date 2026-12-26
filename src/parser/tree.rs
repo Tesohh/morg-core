@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fmt::Debug};
+use std::{collections::HashMap, fmt::Debug, ops::Range};
 
 use crate::parser::{
     NodeId,
@@ -29,11 +29,28 @@ impl<'doc> Arena<'doc> {
         }
     }
 
-    /// adds a node to the arena, assigns an id to it and returns the ID
-    pub fn add(&mut self, node: Node<'doc>) -> usize {
+    /// adds a node to the arena as is, assigns an id to it and returns the ID
+    pub fn register(&mut self, node: Node<'doc>) -> NodeId {
         self.nodes.insert(self.next_id, node);
         self.next_id += 1;
         self.next_id - 1
+    }
+
+    /// creates a new orphaned node, adds it to the Arena and returns its ID
+    pub fn create_orphan(&mut self, kind: Kind<'doc>, range: Range<usize>) -> NodeId {
+        let node = Node::new(kind, range, None);
+        self.register(node)
+    }
+
+    /// adds node_id in the children of parent_id and sets node_id's parent to parent_id
+    /// use only for nodes that have no parent yet
+    pub fn attach_orphan(&mut self, node_id: NodeId, parent_id: NodeId) {
+        self.nodes
+            .entry(parent_id)
+            .and_modify(|n| n.children.push(node_id));
+        self.nodes
+            .entry(node_id)
+            .and_modify(|n| n.parent = Some(parent_id));
     }
 
     pub fn root(&self) -> Option<&Node<'doc>> {

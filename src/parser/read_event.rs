@@ -39,12 +39,8 @@ impl<'a> TreeBuilder<'a> {
     }
 
     pub fn push_node_to_top(&mut self, kind: Kind<'a>, range: Range<usize>) -> NodeId {
-        let node = Node::new(kind, range, Some(self.top_id()));
-        let node_id = self.arena.add(node);
-        self.arena
-            .nodes
-            .entry(self.top_id())
-            .and_modify(|n| n.children.push(node_id));
+        let node_id = self.arena.create_orphan(kind, range);
+        self.arena.attach_orphan(node_id, self.top_id());
         node_id
     }
 
