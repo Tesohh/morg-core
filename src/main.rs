@@ -12,6 +12,5 @@ fn main() {
         tb.read_event(event, range);
     }
 
-    let arena = tb.finish();
-    arena.root().map(|r| r.pretty_print(&arena));
+    dbg!(tb.finish());
 }

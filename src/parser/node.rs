@@ -38,16 +38,16 @@ impl<'doc> Node<'doc> {
         }
     }
 
-    pub fn pretty_print(&self, arena: &Arena) -> std::io::Result<()> {
-        self.pretty_print_to(&mut stdout(), arena, 0)
+    pub fn pretty_print_to(&self, f: &mut impl std::fmt::Write, arena: &Arena) -> std::fmt::Result {
+        self.pretty_print_impl(f, arena, 0)
     }
 
-    fn pretty_print_to(
+    fn pretty_print_impl(
         &self,
-        f: &mut impl std::io::Write,
+        f: &mut impl std::fmt::Write,
         arena: &Arena,
         level: usize,
-    ) -> std::io::Result<()> {
+    ) -> std::fmt::Result {
         let indent = "   ".repeat(level);
         write!(
             f,
@@ -59,7 +59,7 @@ impl<'doc> Node<'doc> {
             write!(f, " [")?;
             writeln!(f)?;
             for c in self.children.iter().filter_map(|id| arena.nodes.get(id)) {
-                c.pretty_print_to(f, arena, level + 1)?;
+                c.pretty_print_impl(f, arena, level + 1)?;
             }
             write!(f, "{}]", indent)?;
         }

@@ -13,11 +13,10 @@ pub struct Arena<'doc> {
 
 impl<'doc> Debug for Arena<'doc> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        // TODO: recursively pretty_print from root given the arena
-        f.debug_struct("Arena")
-            .field("nodes", &self.nodes)
-            .field("next_id", &self.next_id)
-            .finish()
+        match self.root() {
+            Some(root) => root.pretty_print_to(f, self),
+            None => write!(f, "ERROR (no root)"),
+        }
     }
 }
 
