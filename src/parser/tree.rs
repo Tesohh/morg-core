@@ -45,9 +45,9 @@ impl<'doc> Arena<'doc> {
     /// adds node_id in the children of parent_id and sets node_id's parent to parent_id
     /// use only for nodes that have no parent yet
     pub fn attach_orphan(&mut self, node_id: NodeId, parent_id: NodeId) {
-        self.nodes
-            .entry(parent_id)
-            .and_modify(|n| n.children.push(node_id));
+        self.nodes.entry(parent_id).and_modify(|n| {
+            n.children.insert(node_id);
+        });
         self.nodes
             .entry(node_id)
             .and_modify(|n| n.parent = Some(parent_id));
