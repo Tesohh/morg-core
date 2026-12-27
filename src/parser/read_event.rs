@@ -45,13 +45,6 @@ impl<'a> TreeBuilder<'a> {
     }
 
     pub fn read_event(&mut self, event: pulldown_cmark::Event<'a>, range: Range<usize>) {
-        // headings:
-        //   this.level > top.level: add this as child of top
-        //   this.level = top.level: add as sibling (child of parent) of top
-        //   this.level < top.level: add as aunt (sibling of parent) of top
-        // non headings:
-        //   add this as child of top
-
         match event {
             pulldown_cmark::Event::Start(Tag::Heading {
                 level,
@@ -59,7 +52,7 @@ impl<'a> TreeBuilder<'a> {
                 classes: _,
                 attrs: _,
             }) => {
-                let level = level as usize;
+                let level = level.get();
                 while self.level_of(self.top_id()) >= Some(level) {
                     self.hstack.pop();
                 }

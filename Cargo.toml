@@ -8,4 +8,4 @@ name = "morg"
 
 [dependencies]
 itertools = "0.16.0"
-pulldown-cmark = { version = "0.13.6", default-features = false }
+pulldown-cmark = { git = "https://github.com/Tesohh/pulldown-cmark.git", branch = "deep-headings", default-features = false }
