@@ -1,4 +1,4 @@
-use std::{collections::HashSet, fmt::Debug, ops::Range};
+use std::{fmt::Debug, ops::Range};
 
 use crate::parser::{NodeId, tree::Arena};
 
@@ -24,7 +24,7 @@ pub struct Node<'doc> {
     pub kind: Kind<'doc>,
     pub range: Range<usize>,
     pub parent: Option<NodeId>,
-    pub children: HashSet<NodeId>,
+    pub children: Vec<NodeId>,
 }
 
 impl<'doc> Node<'doc> {
@@ -34,7 +34,7 @@ impl<'doc> Node<'doc> {
             kind,
             range,
             parent,
-            children: HashSet::new(),
+            children: vec![],
         }
     }
 
