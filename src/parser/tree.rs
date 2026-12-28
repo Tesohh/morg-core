@@ -1,15 +1,12 @@
 use std::{collections::HashMap, fmt::Debug, ops::Range};
 
-use crate::parser::{
-    NodeId,
-    node::{Kind, Node},
-};
+use crate::parser::{Kind, Node, NodeId};
 
 /// the arena holds all nodes which are referenced by ID in the nodes
 pub struct Arena<'doc> {
     pub nodes: HashMap<NodeId, Node>,
     /// the document that ranges refer to
-    document: &'doc str,
+    pub document: &'doc str,
     next_id: usize,
 }
 

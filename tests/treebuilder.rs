@@ -1,4 +1,4 @@
-use morg::parser::{NodeId, node::Kind, read_event::TreeBuilder, tree::Arena};
+use morg::parser::{Arena, Kind, NodeId, TreeBuilder};
 
 fn parse<'doc>(text: &'doc str) -> Arena<'doc> {
     let mut tb = TreeBuilder::new(Arena::new(text));

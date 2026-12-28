@@ -1,6 +1,6 @@
 use std::io::Read;
 
-use morg::parser::{read_event::TreeBuilder, tree::Arena};
+use morg::parser::{Arena, TreeBuilder};
 use pulldown_cmark::Options;
 
 fn main() {

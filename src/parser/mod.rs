@@ -1,6 +1,15 @@
-pub mod node;
+mod kind;
+pub use kind::Kind;
+
+mod node;
+pub use node::Node;
+
 mod range_union;
-pub mod read_event;
-pub mod tree;
+
+mod read_event;
+pub use read_event::TreeBuilder;
+
+mod tree;
+pub use tree::Arena;
 
 pub type NodeId = usize;

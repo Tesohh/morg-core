@@ -2,11 +2,7 @@ use std::ops::Range;
 
 use pulldown_cmark::{Tag, TagEnd};
 
-use crate::parser::{
-    NodeId,
-    node::{Kind, Node},
-    tree::Arena,
-};
+use crate::parser::{Arena, Kind, Node, NodeId};
 
 pub struct TreeBuilder<'a> {
     arena: Arena<'a>,
