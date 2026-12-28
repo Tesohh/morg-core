@@ -1,9 +1,4 @@
-use morg::parser::{
-    NodeId,
-    node::Kind,
-    read_event::TreeBuilder,
-    tree::Arena,
-};
+use morg::parser::{NodeId, node::Kind, read_event::TreeBuilder, tree::Arena};
 
 fn parse<'doc>(text: &'doc str) -> Arena<'doc> {
     let mut tb = TreeBuilder::new(Arena::new(text.len()));
@@ -24,6 +19,7 @@ fn shape(arena: &Arena<'_>, nodes: &[NodeId]) -> String {
                 Kind::Heading { level } => {
                     format!("H{level}[{}]", shape(arena, &node.children))
                 }
+                Kind::HeadingTitle => format!("HeadingTitle[{}]", shape(arena, &node.children)),
                 Kind::Generic(text) => text.to_string(),
             }
         })

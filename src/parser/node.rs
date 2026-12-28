@@ -6,6 +6,7 @@ use crate::parser::{NodeId, tree::Arena};
 pub enum Kind<'a> {
     Document,
     Heading { level: usize },
+    HeadingTitle,
     Generic(pulldown_cmark::CowStr<'a>),
 }
 
@@ -14,6 +15,7 @@ impl Debug for Kind<'_> {
         match self {
             Self::Document => write!(f, "Document"),
             Self::Heading { level } => write!(f, "H{level}"),
+            Self::HeadingTitle => write!(f, "HeadingTitle"),
             Self::Generic(text) => write!(f, "\"{text}\""),
         }
     }

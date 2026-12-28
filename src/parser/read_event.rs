@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use pulldown_cmark::Tag;
+use pulldown_cmark::{Tag, TagEnd};
 
 use crate::parser::{
     NodeId,
@@ -61,13 +61,29 @@ impl<'a> TreeBuilder<'a> {
                 // this.level = top.level --> pop 1
                 // this.level = top.level --> pop all headings with level >= this
 
-                let node_id = self.push_node_to_top(Kind::Heading { level }, range);
+                let node_id = self.push_node_to_top(Kind::Heading { level }, range.clone());
                 self.hstack.push(node_id);
+
+                // hijack the stack so that the top is the HeadingTitle instead of the Heading until End event is read
+                let node_id = self.push_node_to_top(Kind::HeadingTitle, range);
+                self.hstack.push(node_id);
+            }
+            pulldown_cmark::Event::End(TagEnd::Heading(_)) => {
+                self.hstack.pop();
             }
             pulldown_cmark::Event::Text(cow_str) => {
                 self.push_node_to_top(Kind::Generic(cow_str), range);
             }
-            _ => {}
+            _ => {} // pulldown_cmark::Event::Code(cow_str) => todo!(),
+                    // pulldown_cmark::Event::InlineMath(cow_str) => todo!(),
+                    // pulldown_cmark::Event::DisplayMath(cow_str) => todo!(),
+                    // pulldown_cmark::Event::Html(cow_str) => todo!(),
+                    // pulldown_cmark::Event::InlineHtml(cow_str) => todo!(),
+                    // pulldown_cmark::Event::FootnoteReference(cow_str) => todo!(),
+                    // pulldown_cmark::Event::SoftBreak => todo!(),
+                    // pulldown_cmark::Event::HardBreak => todo!(),
+                    // pulldown_cmark::Event::Rule => todo!(),
+                    // pulldown_cmark::Event::TaskListMarker(_) => todo!(),
         }
     }
 
