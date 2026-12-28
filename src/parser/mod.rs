@@ -6,8 +6,8 @@ pub use node::Node;
 
 mod range_union;
 
-mod read_event;
-pub use read_event::TreeBuilder;
+mod tree_builder;
+pub use tree_builder::TreeBuilder;
 
 mod tree;
 pub use tree::Arena;
