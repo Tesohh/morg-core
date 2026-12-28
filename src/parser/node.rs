@@ -3,35 +3,35 @@ use std::{fmt::Debug, ops::Range};
 use crate::parser::{NodeId, tree::Arena};
 
 #[derive(Clone)]
-pub enum Kind<'a> {
+pub enum Kind {
     Document,
     Heading { level: usize },
     HeadingTitle,
-    Generic(pulldown_cmark::CowStr<'a>),
+    Generic,
 }
 
-impl Debug for Kind<'_> {
+impl Debug for Kind {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Document => write!(f, "Document"),
             Self::Heading { level } => write!(f, "H{level}"),
             Self::HeadingTitle => write!(f, "HeadingTitle"),
-            Self::Generic(text) => write!(f, "\"{text}\""),
+            Self::Generic => write!(f, "Generic"),
         }
     }
 }
 
 #[derive(Debug)]
-pub struct Node<'doc> {
-    pub kind: Kind<'doc>,
+pub struct Node {
+    pub kind: Kind,
     pub range: Range<usize>,
     pub parent: Option<NodeId>,
     pub children: Vec<NodeId>,
 }
 
-impl<'doc> Node<'doc> {
+impl Node {
     /// makes a new, childless, id-less node
-    pub fn new(kind: Kind<'doc>, range: Range<usize>, parent: Option<NodeId>) -> Self {
+    pub fn new(kind: Kind, range: Range<usize>, parent: Option<NodeId>) -> Self {
         Self {
             kind,
             range,

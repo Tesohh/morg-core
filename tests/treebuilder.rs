@@ -1,7 +1,7 @@
 use morg::parser::{NodeId, node::Kind, read_event::TreeBuilder, tree::Arena};
 
 fn parse<'doc>(text: &'doc str) -> Arena<'doc> {
-    let mut tb = TreeBuilder::new(Arena::new(text.len()));
+    let mut tb = TreeBuilder::new(Arena::new(text));
     for (event, range) in pulldown_cmark::Parser::new(text).into_offset_iter() {
         tb.read_event(event, range);
     }
@@ -20,7 +20,7 @@ fn shape(arena: &Arena<'_>, nodes: &[NodeId]) -> String {
                     format!("H{level}[{}]", shape(arena, &node.children))
                 }
                 Kind::HeadingTitle => format!("HeadingTitle[{}]", shape(arena, &node.children)),
-                Kind::Generic(text) => text.to_string(),
+                Kind::Generic => format!("Generic[{}]", shape(arena, &node.children)),
             }
         })
         .collect();

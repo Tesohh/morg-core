@@ -38,7 +38,7 @@ impl<'a> TreeBuilder<'a> {
         self.hstack.last().copied().unwrap_or(0)
     }
 
-    pub fn push_node_to_top(&mut self, kind: Kind<'a>, range: Range<usize>) -> NodeId {
+    pub fn push_node_to_top(&mut self, kind: Kind, range: Range<usize>) -> NodeId {
         let node_id = self.arena.create_orphan(kind, range);
         self.arena.attach_orphan(node_id, self.top_id());
         node_id
@@ -71,8 +71,8 @@ impl<'a> TreeBuilder<'a> {
             pulldown_cmark::Event::End(TagEnd::Heading(_)) => {
                 self.hstack.pop();
             }
-            pulldown_cmark::Event::Text(cow_str) => {
-                self.push_node_to_top(Kind::Generic(cow_str), range);
+            pulldown_cmark::Event::Text(_) => {
+                self.push_node_to_top(Kind::Generic, range);
             }
             _ => {} // pulldown_cmark::Event::Code(cow_str) => todo!(),
                     // pulldown_cmark::Event::InlineMath(cow_str) => todo!(),

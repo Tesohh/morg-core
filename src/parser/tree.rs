@@ -7,7 +7,9 @@ use crate::parser::{
 
 /// the arena holds all nodes which are referenced by ID in the nodes
 pub struct Arena<'doc> {
-    pub nodes: HashMap<NodeId, Node<'doc>>,
+    pub nodes: HashMap<NodeId, Node>,
+    /// the document that ranges refer to
+    document: &'doc str,
     next_id: usize,
 }
 
@@ -22,22 +24,23 @@ impl<'doc> Debug for Arena<'doc> {
 
 impl<'doc> Arena<'doc> {
     /// initializes an arena with the root already in it
-    pub fn new(doc_len: usize) -> Self {
+    pub fn new(doc: &'doc str) -> Self {
         Self {
-            nodes: HashMap::from([(0, Node::new(Kind::Document, 0..doc_len, None))]),
+            nodes: HashMap::from([(0, Node::new(Kind::Document, 0..doc.len(), None))]),
+            document: doc,
             next_id: 1,
         }
     }
 
     /// adds a node to the arena as is, assigns an id to it and returns the ID
-    pub fn register(&mut self, node: Node<'doc>) -> NodeId {
+    pub fn register(&mut self, node: Node) -> NodeId {
         self.nodes.insert(self.next_id, node);
         self.next_id += 1;
         self.next_id - 1
     }
 
     /// creates a new orphaned node, adds it to the Arena and returns its ID
-    pub fn create_orphan(&mut self, kind: Kind<'doc>, range: Range<usize>) -> NodeId {
+    pub fn create_orphan(&mut self, kind: Kind, range: Range<usize>) -> NodeId {
         let node = Node::new(kind, range, None);
         self.register(node)
     }
@@ -53,7 +56,7 @@ impl<'doc> Arena<'doc> {
             .and_modify(|n| n.parent = Some(parent_id));
     }
 
-    pub fn root(&self) -> Option<&Node<'doc>> {
+    pub fn root(&self) -> Option<&Node> {
         self.nodes.get(&0)
     }
 }
