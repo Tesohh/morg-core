@@ -34,8 +34,10 @@ impl Node {
         let indent = "   ".repeat(level);
         write!(
             f,
-            "{}{:?} @{}..{}",
-            indent, self.kind, self.range.start, self.range.end
+            "{}{:?} (\"{}\")",
+            indent,
+            self.kind,
+            arena.document[self.range.start..self.range.end].trim()
         )?;
 
         if !self.children.is_empty() {
