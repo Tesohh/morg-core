@@ -90,22 +90,21 @@ impl<'a> TreeBuilder<'a> {
                 let node_id = self.push_node_to_top(Kind::HeadingTitle, range);
                 self.hstack.push(node_id);
             }
+
             pulldown_cmark::Event::End(TagEnd::Heading(_)) => {
                 self.hstack.pop();
             }
-            pulldown_cmark::Event::Text(_) => {
+
+            // TEMP: THIS LIST IS NOT COMPREHENSIVE
+            pulldown_cmark::Event::Text(_)
+            | pulldown_cmark::Event::Start(Tag::Strong)
+            | pulldown_cmark::Event::Start(Tag::Emphasis)
+            | pulldown_cmark::Event::Start(Tag::Strikethrough)
+            | pulldown_cmark::Event::Start(Tag::Superscript)
+            | pulldown_cmark::Event::Start(Tag::Subscript) => {
                 self.push_node_to_top(Kind::Generic, range);
             }
-            _ => {} // pulldown_cmark::Event::Code(cow_str) => todo!(),
-                    // pulldown_cmark::Event::InlineMath(cow_str) => todo!(),
-                    // pulldown_cmark::Event::DisplayMath(cow_str) => todo!(),
-                    // pulldown_cmark::Event::Html(cow_str) => todo!(),
-                    // pulldown_cmark::Event::InlineHtml(cow_str) => todo!(),
-                    // pulldown_cmark::Event::FootnoteReference(cow_str) => todo!(),
-                    // pulldown_cmark::Event::SoftBreak => todo!(),
-                    // pulldown_cmark::Event::HardBreak => todo!(),
-                    // pulldown_cmark::Event::Rule => todo!(),
-                    // pulldown_cmark::Event::TaskListMarker(_) => todo!(),
+            _ => {}
         }
     }
 
