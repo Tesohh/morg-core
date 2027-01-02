@@ -28,7 +28,6 @@ impl<'a> TreeBuilder<'a> {
 
             // WARN: we might need to parse lists specially later on if we want list-level operations
             // TODO: We need to parse the metadata blocks
-            // TODO: We need to parse the quote blocks
             // TODO: We need to parse links
             // TODO: We need to parse task lists
             pulldown_cmark::Event::Start(Tag::Paragraph)

@@ -10,6 +10,20 @@ The CommonMark spec does not let headings more than 6 levels deep.
 It's unlikely that you ever go more than 6 levels, but I'd rather you be able to do it than be limited by some arbitrary rule.
 So we use a [fork](https://github.com/Tesohh/pulldown-cmark/tree/deep-headings)
 
+# TreeBuilder
+The TreeBuilder class takes the stream of `pulldown_cmark::Event`s and turns it into a tree with a hierarchy that is dictated by the headings.
+
+## Removes unneccessary information
+The TreeBuilder only keeps:
+- Heading structure
+- Heading title
+- Quote blocks
+- TODO: lists
+- TODO: task lists
+- TODO: yaml metadata blocks
+
+The rest goes into `Block` and `Generic` (inline elements).
+
 # Arena
 - The `Arena` holds a `HashMap` of all `Node`s. 
 - Think of it as being a flat list of all `Node`s, where each has an associated ID.
