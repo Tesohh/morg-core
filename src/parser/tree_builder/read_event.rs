@@ -6,12 +6,7 @@ use pulldown_cmark::{Tag, TagEnd};
 impl<'a> TreeBuilder<'a> {
     pub fn read_event(&mut self, event: pulldown_cmark::Event<'a>, range: Range<usize>) {
         match event {
-            pulldown_cmark::Event::Start(Tag::Heading {
-                level,
-                id: _,
-                classes: _,
-                attrs: _,
-            }) => {
+            pulldown_cmark::Event::Start(Tag::Heading { level, .. }) => {
                 let level = level.get();
                 while self.level_of(self.top_heading_id()) >= Some(level) {
                     self.heading_stack.pop();
@@ -29,23 +24,67 @@ impl<'a> TreeBuilder<'a> {
                 self.block_stack.push(node_id);
             }
 
-            pulldown_cmark::Event::Start(Tag::Paragraph) => {
-                let node_id = self.push_node_to_top_heading(Kind::Block, range);
+            // WARN: we might need to parse lists specially later on if we want list-level operations
+            // TODO: We need to parse the metadata blocks
+            // TODO: We need to parse the quote blocks
+            // TODO: We need to parse links
+            // TODO: We need to parse task lists
+            pulldown_cmark::Event::Start(Tag::Paragraph)
+            | pulldown_cmark::Event::Start(Tag::CodeBlock(_))
+            | pulldown_cmark::Event::Start(Tag::HtmlBlock)
+            | pulldown_cmark::Event::Start(Tag::List(_))
+            | pulldown_cmark::Event::Start(Tag::Item)
+            | pulldown_cmark::Event::Start(Tag::FootnoteDefinition(_))
+            | pulldown_cmark::Event::Start(Tag::DefinitionList)
+            | pulldown_cmark::Event::Start(Tag::DefinitionListTitle)
+            | pulldown_cmark::Event::Start(Tag::DefinitionListDefinition)
+            | pulldown_cmark::Event::Start(Tag::Table(_))
+            | pulldown_cmark::Event::Start(Tag::TableHead)
+            | pulldown_cmark::Event::Start(Tag::TableRow)
+            | pulldown_cmark::Event::Start(Tag::TableCell) => {
+                let node_id = self.push_node_to_top_block_or_heading(Kind::Block, range);
                 self.block_stack.push(node_id);
             }
 
+            pulldown_cmark::Event::Rule => {
+                self.push_node_to_top_block_or_heading(Kind::Block, range);
+            }
+
             pulldown_cmark::Event::End(TagEnd::Paragraph)
-            | pulldown_cmark::Event::End(TagEnd::Heading(_)) => {
+            | pulldown_cmark::Event::End(TagEnd::CodeBlock)
+            | pulldown_cmark::Event::End(TagEnd::HtmlBlock)
+            | pulldown_cmark::Event::End(TagEnd::List(_))
+            | pulldown_cmark::Event::End(TagEnd::Heading(_))
+            | pulldown_cmark::Event::End(TagEnd::Item)
+            | pulldown_cmark::Event::End(TagEnd::FootnoteDefinition)
+            | pulldown_cmark::Event::End(TagEnd::DefinitionList)
+            | pulldown_cmark::Event::End(TagEnd::DefinitionListTitle)
+            | pulldown_cmark::Event::End(TagEnd::DefinitionListDefinition)
+            | pulldown_cmark::Event::End(TagEnd::Table)
+            | pulldown_cmark::Event::End(TagEnd::TableHead)
+            | pulldown_cmark::Event::End(TagEnd::TableRow)
+            | pulldown_cmark::Event::End(TagEnd::TableCell) => {
                 self.block_stack.pop();
             }
 
-            // TEMP: THIS LIST IS NOT COMPREHENSIVE
+            // NOTE: we do not need the corresponding End events for these
+            // as they do not do anything for us,
+            // they would just get their range merged again and change nothign
             pulldown_cmark::Event::Text(_)
+            | pulldown_cmark::Event::Code(_)
+            | pulldown_cmark::Event::InlineMath(_)
+            | pulldown_cmark::Event::DisplayMath(_)
+            | pulldown_cmark::Event::InlineHtml(_)
+            | pulldown_cmark::Event::FootnoteReference(_)
+            | pulldown_cmark::Event::SoftBreak
+            | pulldown_cmark::Event::HardBreak
             | pulldown_cmark::Event::Start(Tag::Strong)
             | pulldown_cmark::Event::Start(Tag::Emphasis)
             | pulldown_cmark::Event::Start(Tag::Strikethrough)
             | pulldown_cmark::Event::Start(Tag::Superscript)
-            | pulldown_cmark::Event::Start(Tag::Subscript) => {
+            | pulldown_cmark::Event::Start(Tag::Subscript)
+            | pulldown_cmark::Event::Start(Tag::Image { .. })
+            | pulldown_cmark::Event::Html(_) => {
                 self.push_node_to_top_block_or_heading(Kind::Generic, range);
             }
             _ => {}
