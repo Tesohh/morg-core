@@ -20,6 +20,7 @@ fn shape(arena: &Arena<'_>, nodes: &[NodeId]) -> String {
                     format!("H{level}[{}]", shape(arena, &node.children))
                 }
                 Kind::HeadingTitle => format!("HeadingTitle[{}]", shape(arena, &node.children)),
+                Kind::Block => format!("Block[{}]", shape(arena, &node.children)),
                 Kind::Generic => format!("Generic[{}]", shape(arena, &node.children)),
             }
         })
@@ -45,37 +46,58 @@ fn text_before_first_heading() {
 
 #[test]
 fn nested_headings() {
-    assert_shape("# a\n## b\n### c\n", "H1[HeadingTitle[Generic[]] H2[HeadingTitle[Generic[]] H3[HeadingTitle[Generic[]]]]]");
+    assert_shape(
+        "# a\n## b\n### c\n",
+        "H1[HeadingTitle[Generic[]] H2[HeadingTitle[Generic[]] H3[HeadingTitle[Generic[]]]]]",
+    );
 }
 
 #[test]
 fn sibling_top_level_headings() {
-    assert_shape("# a\n# b\n", "H1[HeadingTitle[Generic[]]] H1[HeadingTitle[Generic[]]]");
+    assert_shape(
+        "# a\n# b\n",
+        "H1[HeadingTitle[Generic[]]] H1[HeadingTitle[Generic[]]]",
+    );
 }
 
 #[test]
 fn sibling_subheadings() {
-    assert_shape("# a\n## b\n## c\n", "H1[HeadingTitle[Generic[]] H2[HeadingTitle[Generic[]]] H2[HeadingTitle[Generic[]]]]");
+    assert_shape(
+        "# a\n## b\n## c\n",
+        "H1[HeadingTitle[Generic[]] H2[HeadingTitle[Generic[]]] H2[HeadingTitle[Generic[]]]]",
+    );
 }
 
 #[test]
 fn return_to_intermediate_level() {
-    assert_shape("# a\n### b\n## c\n", "H1[HeadingTitle[Generic[]] H3[HeadingTitle[Generic[]]] H2[HeadingTitle[Generic[]]]]");
+    assert_shape(
+        "# a\n### b\n## c\n",
+        "H1[HeadingTitle[Generic[]] H3[HeadingTitle[Generic[]]] H2[HeadingTitle[Generic[]]]]",
+    );
 }
 
 #[test]
 fn document_without_h1() {
-    assert_shape("## a\n### b\n", "H2[HeadingTitle[Generic[]] H3[HeadingTitle[Generic[]]]]");
+    assert_shape(
+        "## a\n### b\n",
+        "H2[HeadingTitle[Generic[]] H3[HeadingTitle[Generic[]]]]",
+    );
 }
 
 #[test]
 fn higher_level_after_lower_level() {
-    assert_shape("## a\n# b\n", "H2[HeadingTitle[Generic[]]] H1[HeadingTitle[Generic[]]]");
+    assert_shape(
+        "## a\n# b\n",
+        "H2[HeadingTitle[Generic[]]] H1[HeadingTitle[Generic[]]]",
+    );
 }
 
 #[test]
 fn close_many_levels_at_once() {
-    assert_shape("# a\n## b\n### c\n# d\n", "H1[HeadingTitle[Generic[]] H2[HeadingTitle[Generic[]] H3[HeadingTitle[Generic[]]]]] H1[HeadingTitle[Generic[]]]");
+    assert_shape(
+        "# a\n## b\n### c\n# d\n",
+        "H1[HeadingTitle[Generic[]] H2[HeadingTitle[Generic[]] H3[HeadingTitle[Generic[]]]]] H1[HeadingTitle[Generic[]]]",
+    );
 }
 
 #[test]
