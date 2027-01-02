@@ -5,6 +5,7 @@ pub enum Kind {
     Document,
     Heading { level: usize },
     HeadingTitle,
+    BlockQuote,
     Block,
     Generic,
 }
@@ -15,6 +16,7 @@ impl Debug for Kind {
             Self::Document => write!(f, "Document"),
             Self::Heading { level } => write!(f, "H{level}"),
             Self::HeadingTitle => write!(f, "HeadingTitle"),
+            Self::BlockQuote => write!(f, "BlockQuote"),
             Self::Block => write!(f, "Block"),
             Self::Generic => write!(f, "Generic"),
         }

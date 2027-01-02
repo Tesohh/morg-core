@@ -6,7 +6,9 @@ use pulldown_cmark::{Tag, TagEnd};
 impl<'a> TreeBuilder<'a> {
     pub fn read_event(&mut self, event: pulldown_cmark::Event<'a>, range: Range<usize>) {
         match event {
-            pulldown_cmark::Event::Start(Tag::Heading { level, .. }) => {
+            pulldown_cmark::Event::Start(Tag::Heading { level, .. })
+                if self.block_stack.is_empty() =>
+            {
                 let level = level.get();
                 while self.level_of(self.top_heading_id()) >= Some(level) {
                     self.heading_stack.pop();
@@ -34,6 +36,7 @@ impl<'a> TreeBuilder<'a> {
             | pulldown_cmark::Event::Start(Tag::HtmlBlock)
             | pulldown_cmark::Event::Start(Tag::List(_))
             | pulldown_cmark::Event::Start(Tag::Item)
+            | pulldown_cmark::Event::Start(Tag::Heading { .. })
             | pulldown_cmark::Event::Start(Tag::FootnoteDefinition(_))
             | pulldown_cmark::Event::Start(Tag::DefinitionList)
             | pulldown_cmark::Event::Start(Tag::DefinitionListTitle)
@@ -46,16 +49,26 @@ impl<'a> TreeBuilder<'a> {
                 self.block_stack.push(node_id);
             }
 
+            pulldown_cmark::Event::Start(Tag::BlockQuote(_)) => {
+                let node_id = self.push_node_to_top_block_or_heading(Kind::BlockQuote, range);
+                self.block_stack.push(node_id);
+            }
+
             pulldown_cmark::Event::Rule => {
                 self.push_node_to_top_block_or_heading(Kind::Block, range);
             }
 
+            // NOTE: the pop on heading end case is "magic"
+            // it works for both cases of a heading:
+            // - real heading: pops the HeadingTitle
+            // - fake heading (nested in a block): pops the HeadingTitle
             pulldown_cmark::Event::End(TagEnd::Paragraph)
             | pulldown_cmark::Event::End(TagEnd::CodeBlock)
             | pulldown_cmark::Event::End(TagEnd::HtmlBlock)
+            | pulldown_cmark::Event::End(TagEnd::BlockQuote(_))
             | pulldown_cmark::Event::End(TagEnd::List(_))
-            | pulldown_cmark::Event::End(TagEnd::Heading(_))
             | pulldown_cmark::Event::End(TagEnd::Item)
+            | pulldown_cmark::Event::End(TagEnd::Heading(_))
             | pulldown_cmark::Event::End(TagEnd::FootnoteDefinition)
             | pulldown_cmark::Event::End(TagEnd::DefinitionList)
             | pulldown_cmark::Event::End(TagEnd::DefinitionListTitle)
