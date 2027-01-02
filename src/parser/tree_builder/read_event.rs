@@ -29,16 +29,13 @@ impl<'a> TreeBuilder<'a> {
                 self.block_stack.push(node_id);
             }
 
-            pulldown_cmark::Event::End(TagEnd::Heading(_)) => {
-                self.block_stack.pop();
-            }
-
             pulldown_cmark::Event::Start(Tag::Paragraph) => {
                 let node_id = self.push_node_to_top_heading(Kind::Block, range);
                 self.block_stack.push(node_id);
             }
 
-            pulldown_cmark::Event::End(TagEnd::Paragraph) => {
+            pulldown_cmark::Event::End(TagEnd::Paragraph)
+            | pulldown_cmark::Event::End(TagEnd::Heading(_)) => {
                 self.block_stack.pop();
             }
 
@@ -49,7 +46,7 @@ impl<'a> TreeBuilder<'a> {
             | pulldown_cmark::Event::Start(Tag::Strikethrough)
             | pulldown_cmark::Event::Start(Tag::Superscript)
             | pulldown_cmark::Event::Start(Tag::Subscript) => {
-                self.push_node_to_top_block(Kind::Generic, range);
+                self.push_node_to_top_block_or_heading(Kind::Generic, range);
             }
             _ => {}
         }

@@ -45,4 +45,16 @@ impl<'a> TreeBuilder<'a> {
     pub(super) fn push_node_to_top_block(&mut self, kind: Kind, range: Range<usize>) -> NodeId {
         self.push_to_top_something(kind, range, self.top_block_id())
     }
+
+    pub(super) fn push_node_to_top_block_or_heading(
+        &mut self,
+        kind: Kind,
+        range: Range<usize>,
+    ) -> NodeId {
+        if self.block_stack.is_empty() {
+            self.push_node_to_top_heading(kind, range)
+        } else {
+            self.push_node_to_top_block(kind, range)
+        }
+    }
 }
